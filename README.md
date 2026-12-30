@@ -1,23 +1,33 @@
 # Today_research_paper
 
-매일 오전 9시 (KST) AI 분야 논문을 자동 수집하고, GitHub Models로 리뷰를 생성하여 수신자별 맞춤 이메일로 발송하는 자동화 시스템입니다.
+Hugging Face에 새로 올라온 AI 논문을 하루에 한 번 골라, GitHub Models로 쉬운 말 리뷰를 쓰고 받는 사람별로 메일을 보내는 자동화입니다. 2026년 6월 20일까지 돌았고, 지금은 멈춰 있습니다.
 
 ## 파이프라인
 
 ```
-[HuggingFace 트렌딩 논문 수집] → [Jina Reader 전문 fetch] → [GitHub Models 리뷰 생성] → [Gmail 발송]
+[Hugging Face 새 논문 고르기] → [Jina Reader로 초록 읽기] → [GitHub Models로 리뷰 쓰기] → [Gmail 발송]
 ```
 
-- 실행 주기: 매일 00:00 UTC (09:00 KST), GitHub Actions
-- 논문 출처: Hugging Face Daily Papers (커뮤니티 upvote 기반 트렌딩)
+- 실행 주기: 하루 한 번, GitHub Actions (한국 시간 낮 12시 전후)
+- 논문 출처: Hugging Face Daily Papers에 새로 올라온 논문 (추천 수로 정렬하지 않음)
 - 리뷰 모델: `gpt-4o-mini` (GitHub Models, GITHUB_TOKEN으로 무료 사용)
+
+## 돌아간 기록
+
+기록이 남아 있는 2026년 5월 1일부터 6월 20일까지 51번 실행해, **50번(98%)은 메일까지 보냈습니다.**
+
+6월 17일 하루는 시작하고 2초 만에 멈췄습니다.
+
+- **왜 멈췄나**: 논문 목록을 받거나 AI를 처음 부르는 때라, 바깥 서비스에서 오류가 난 것으로 보입니다. 앞뒤 날과 코드가 같았고, 그날 설치된 라이브러리로 다시 돌려 봐도 문제가 없었습니다. 오류 기록은 깃허브 보관 기간이 지나 볼 수 없었습니다.
+- **약점**: 한 번 안 되면 다시 해 보지 않고 그날을 포기하게 짰습니다.
+- **고칠 곳**: 오류가 나면 잠시 뒤 다시 시도하기
 
 ## 수신자 설정
 
 | 수신자 | 논문 수 | 수집 방식 |
 |---|---|---|
-| 수신자 1 | 2편 | AI 트렌딩 상위 2편 |
-| 수신자 2 | 3편 | Physical AI / VLA 키워드 필터링 (없으면 트렌딩 대체) |
+| 수신자 1 | 2편 | 새로 올라온 논문 2편 |
+| 수신자 2 | 3편 | Physical AI / VLA 키워드로 고름 (없으면 새로 올라온 논문) |
 
 > 수신자 이메일은 환경변수(`RECIPIENT_EMAIL`, `RECIPIENT_2_EMAIL`)로 관리
 
@@ -31,7 +41,7 @@ mcp-servers/
 ├── .github/
 │   └── workflows/
 │       └── daily_review.yml   # GitHub Actions 스케줄 워크플로우
-└── AI_research_paper/          # ScholarScope MCP 서버 (로컬 개발용)
+└── AI_research_paper/          # ScholarScope MCP 서버 (공개 도구)
     ├── src/
     │   ├── server.py
     │   ├── api_requests.py
@@ -63,12 +73,14 @@ python daily_review.py
 
 ## MCP 서버 (로컬 개발)
 
-Claude Code에서 논문 리뷰를 직접 요청할 때 사용하는 MCP 서버들:
+Claude Code에서 논문 리뷰를 직접 요청할 때 쓰려고 연결한 공개 MCP 서버 6개입니다.
 
 | MCP 서버 | 역할 |
 |---|---|
-| `scholarscope` | OpenAlex API로 논문 검색 및 전문 fetch |
 | `arxiv` | arxiv 전용 검색 및 트렌드 분석 |
+| `paper-search` | 여러 논문 저장소에서 검색하고 내려받기 |
+| `scholarscope` | OpenAlex API로 논문 검색 및 전문 fetch |
+| `firecrawl` | 다른 방법이 안 될 때 논문 페이지 읽기 |
 | `filesystem` | 로컬 파일 접근 |
 | `google-drive` | 결과물 저장/공유 |
 
